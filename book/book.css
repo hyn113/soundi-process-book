@@ -95,9 +95,10 @@ header,footer{padding-inline:var(--margin);line-height:1}
 #pointer{display:none;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;will-change:transform}
 html.custom,html.custom *{cursor:none!important}
 .custom #pointer{display:block}
-#openHint{position:absolute;left:0;top:0;translate:-50% -50%;display:grid;place-items:center;background:#00aeef;color:white;border-radius:50%;width:8px;height:8px;font:400 11px/1.2 Arial,sans-serif;white-space:pre;text-align:center;overflow:hidden;transition:width .18s,height .18s,scale .12s}
-#pointer:where([data-mode]:not([data-mode=""])) #openHint{width:56px;height:56px}
-#pointer[data-mode="open"] #openHint{width:80px;height:80px;font-size:12px}
-#pointer:is([data-mode="prev"],[data-mode="next"],[data-mode="pick"]) #openHint{font-size:24px}
-#pointer.pressed #openHint{scale:.83}
-@media(prefers-reduced-motion:reduce){#openHint{transition:none}}
+#pointer{--cobalt:#1345ff}
+#pointer::before{content:"";position:absolute;width:10px;height:10px;translate:-50% -50%;border-radius:50%;background:var(--cobalt)}
+#openHint{position:absolute;left:16px;top:var(--offset,0);translate:0 -50%;padding:7px 11px;border-radius:4px;background:var(--cobalt);color:white;font:400 12px/16px Arial,sans-serif;white-space:nowrap}
+#openHint:empty{display:none}
+#openHint::before{content:"";position:absolute;width:7px;height:7px;top:50%;left:0;translate:-50% -50%;rotate:45deg;background:inherit}
+#pointer.left #openHint{left:auto;right:16px}
+#pointer.left #openHint::before{left:100%}

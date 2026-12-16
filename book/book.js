@@ -309,7 +309,7 @@ window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{
   if(flip){flip.destroy();stage.innerHTML='<div id="pages"></div>';build()}
 },180)}
 const pointer=$('#pointer'), root=document.documentElement
-const labels={rotate:'↻\nROTATE',open:'Click to\nopen the\nbook',prev:'←',next:'→',pick:'↕',close:'CLOSE',drag:'←   →\nDRAG',read:'OPEN',link:'↗'}
+const labels={rotate:'Drag to rotate',open:'Click to open the book',prev:'← Previous page',next:'Next page →',pick:'Scroll to select',close:'Close',drag:'Drag to unfold',read:'Open',link:'Visit SOUNDI ↗'}
 let mouseX=0,mouseY=0,cx=0,cy=0,frame=0
 function modeAt(target){
   if(busy||!target)return ''
@@ -333,10 +333,12 @@ function modeAt(target){
 function refreshPointer(){
   if(!root.classList.contains('custom'))return
   const mode=modeAt(document.elementFromPoint(mouseX,mouseY))
-  if(pointer.dataset.mode!==mode){
-    pointer.dataset.mode=mode
-    $('#openHint').textContent=labels[mode]||''
-  }
+  const label=mode==='drag'&&unfolded?'Drag to fold':labels[mode]||''
+  const hint=$('#openHint')
+  if(hint.textContent!==label)hint.textContent=label
+  pointer.classList.toggle('left',mouseX+hint.offsetWidth+22>innerWidth)
+  pointer.style.setProperty('--offset',Math.max(20-mouseY,Math.min(0,innerHeight-20-mouseY))+'px')
+  pointer.dataset.mode=mode
 }
 function track(){
   const speed=reduced?1:.58
@@ -347,7 +349,6 @@ function track(){
 }
 function hidePointer(){
   root.classList.remove('custom')
-  pointer.classList.remove('pressed')
 }
 window.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse')return hidePointer()
@@ -361,10 +362,8 @@ window.addEventListener('pointermove',e=>{
 })
 window.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse')return hidePointer()
-  pointer.classList.add('pressed')
 },true)
 window.addEventListener('pointerup',()=>{
-  pointer.classList.remove('pressed')
   requestAnimationFrame(refreshPointer)
 })
 root.addEventListener('pointerleave',hidePointer)
