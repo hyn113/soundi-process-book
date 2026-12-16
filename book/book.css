@@ -95,9 +95,9 @@ header,footer{padding-inline:var(--margin);line-height:1}
 #pointer{display:none;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;will-change:transform}
 html.custom,html.custom *{cursor:none!important}
 .custom #pointer{display:block}
-#pointer{--cobalt:#1345ff}
-#pointer::before{content:"";position:absolute;width:10px;height:10px;translate:-50% -50%;border-radius:50%;background:var(--cobalt)}
-#openHint{position:absolute;left:16px;top:var(--offset,0);translate:0 -50%;padding:7px 11px;border-radius:4px;background:var(--cobalt);color:white;font:400 12px/16px Arial,sans-serif;white-space:nowrap}
+#pointer{--sky:#009FFF}
+#pointer::before{content:"";position:absolute;width:10px;height:10px;translate:-50% -50%;border-radius:50%;background:var(--sky)}
+#openHint{position:absolute;left:16px;top:var(--offset,0);translate:0 -50%;padding:7px 11px;border-radius:4px;background:var(--sky);color:white;font:400 12px/16px Arial,sans-serif;white-space:nowrap}
 #openHint:empty{display:none}
 #openHint::before{content:"";position:absolute;width:7px;height:7px;top:50%;left:0;translate:-50% -50%;rotate:45deg;background:inherit}
 #pointer.left #openHint{left:auto;right:16px}
