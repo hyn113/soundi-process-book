@@ -32,7 +32,7 @@ function rest(){
   lift(0)
   shift(0)
 }
-const hint=$('#openHint')
+
 let zoom=1
 function setZoom(value){
   zoom=Math.min(1.5,Math.max(.8,value))
@@ -59,16 +59,11 @@ function hover(e){
   const r=intro.getBoundingClientRect()
   const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
   if(!reduced)pose(pitch-y*22,yaw+x*24,roll)
-  const right=Math.cos(yaw*Math.PI/180)>0
-  hint.hidden=(right?x:-x)<.28
-  hint.style.left=Math.min(innerWidth-160,e.clientX+14)+'px'
-  hint.style.top=Math.min(innerHeight-42,e.clientY+14)+'px'
 }
 intro.onpointerenter=hover
-intro.onpointerleave=()=>{hint.hidden=true;if(!busy&&!gesture)pose(pitch,yaw,roll)}
+intro.onpointerleave=()=>{if(!busy&&!gesture)pose(pitch,yaw,roll)}
 intro.onpointerdown=e=>{
   if(busy||gesture||e.button!==0)return
-  hint.hidden=true
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}
   intro.setPointerCapture(e.pointerId)
 }
@@ -199,13 +194,13 @@ flap.onclick=e=>{if(!e.detail)settle(!unfolded)}
 async function openBook(){
   if(busy||intro.hidden)return
   busy=true
-  hint.hidden=true
   setZoom(1)
   pose(pitch-wrap(pitch),yaw-wrap(yaw),0)
   inside.classList.remove('endpaper','rear')
   inside.setAttribute('aria-label','앞표지 안쪽')
   $('#enter').setAttribute('aria-label','내지 열기')
   inside.hidden=false
+  inside.classList.add('turning')
   inside.style.visibility='hidden'
   settle(false)
   const leaf=inside.offsetWidth/2
@@ -215,6 +210,7 @@ async function openBook(){
   lift(180)
   inside.style.visibility='visible'
   await delay(660)
+  inside.classList.remove('turning')
   intro.hidden=true
   $('#close').hidden=false
   busy=false
@@ -312,3 +308,65 @@ window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{
   if(!inside.hidden)settle(unfolded)
   if(flip){flip.destroy();stage.innerHTML='<div id="pages"></div>';build()}
 },180)}
+const pointer=$('#pointer'), root=document.documentElement
+const labels={rotate:'↻\nROTATE',open:'Click to\nopen the\nbook',prev:'←',next:'→',pick:'↕',close:'CLOSE',drag:'←   →\nDRAG',read:'OPEN',link:'↗'}
+let mouseX=0,mouseY=0,cx=0,cy=0,frame=0
+function modeAt(target){
+  if(busy||!target)return ''
+  if(target.closest('#intro')){
+    const rect=intro.getBoundingClientRect()
+    const x=(mouseX-rect.left)/rect.width-.5
+    const sign=Math.cos(yaw*Math.PI/180)>0?1:-1
+    return !gesture&&x*sign>.28?'open':'rotate'
+  }
+  if(target.closest('#flap'))return 'drag'
+  if(target.closest('#enter'))return direction()<0?'close':'read'
+  if(target.closest('#close'))return 'close'
+  if(target.closest('#picker'))return 'pick'
+  if(target.closest('a'))return 'link'
+  if(target.closest('#pages')){
+    const r=$('#pages').getBoundingClientRect()
+    return mouseX<r.left+r.width/2?'prev':'next'
+  }
+  return ''
+}
+function refreshPointer(){
+  if(!root.classList.contains('custom'))return
+  const mode=modeAt(document.elementFromPoint(mouseX,mouseY))
+  if(pointer.dataset.mode!==mode){
+    pointer.dataset.mode=mode
+    $('#openHint').textContent=labels[mode]||''
+  }
+}
+function track(){
+  const speed=reduced?1:.58
+  cx+=(mouseX-cx)*speed
+  cy+=(mouseY-cy)*speed
+  pointer.style.transform='translate3d('+cx+'px,'+cy+'px,0)'
+  frame=Math.abs(mouseX-cx)+Math.abs(mouseY-cy)>.25?requestAnimationFrame(track):0
+}
+function hidePointer(){
+  root.classList.remove('custom')
+  pointer.classList.remove('pressed')
+}
+window.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return hidePointer()
+  mouseX=e.clientX;mouseY=e.clientY
+  if(!root.classList.contains('custom')){
+    cx=mouseX;cy=mouseY
+    root.classList.add('custom')
+  }
+  refreshPointer()
+  if(!frame)track()
+})
+window.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='mouse')return hidePointer()
+  pointer.classList.add('pressed')
+},true)
+window.addEventListener('pointerup',()=>{
+  pointer.classList.remove('pressed')
+  requestAnimationFrame(refreshPointer)
+})
+root.addEventListener('pointerleave',hidePointer)
+window.addEventListener('blur',hidePointer)
+new MutationObserver(refreshPointer).observe($('main'),{attributes:true,subtree:true,attributeFilter:['hidden']})
