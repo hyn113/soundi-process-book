@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOUNDI — Process Book</title>
+<link rel="stylesheet" href="book/book.css?v=4">
+<header><span>SOUNDI</span><span>PROCESSBOOK</span></header>
+<main>
+<span id="openHint" hidden>Click to open the book</span>
+<button id="intro" aria-label="책을 드래그해 회전하거나 클릭해 펼치기"><span id="solid"><span id="back"></span><span id="edges"></span><span id="lid"></span></span></button>
+<section hidden id="inside" aria-label="앞표지 안쪽">
+<div id="spread">
+<button id="flap" aria-label="책 날개 펼치기" aria-expanded="false"></button>
+<button id="enter" aria-label="내지 열기"></button>
+</div>
+
+</section>
+<section hidden id="reader">
+<div id="stage"><div id="pages"></div></div>
+<aside><label id="pageLabel">page</label>
+<div id="picker" tabindex="0" role="spinbutton" aria-labelledby="pageLabel" aria-valuemin="1" aria-valuemax="116" aria-valuenow="5"><div id="numbers"></div></div>
+</aside>
+<output id="count"></output>
+</section>
+</main>
+<footer><span>HONG YENA</span><button id="close" hidden>close</button><a href="https://www.soundiofficial.com" target="_blank" rel="noopener">www.soundiofficial.com</a></footer>
+<script src="book/page-flip.browser.js"></script>
+<script src="book/book.js?v=4"></script>
+</html>
